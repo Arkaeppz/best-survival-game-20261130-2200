@@ -74,7 +74,7 @@ export const RECIPES = [
 ];
 
 /** Light radii, in pixels, and how fast a campfire eats its fuel. */
-export const LIGHT = { campfire: 240, lamp: 175, lighthouse: 130, shelter: 110 };
+export const LIGHT = { campfire: 265, lamp: 185, lighthouse: 130, shelter: 110 };
 export const FIRE = { maxFuel: 100, drainPerSecond: 1, rainDrainPerSecond: 3, fuelPerWood: 40 };
 
 /** The Hollow: mist creatures that come out of the fog at night. */

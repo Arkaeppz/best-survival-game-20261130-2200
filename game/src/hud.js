@@ -140,6 +140,17 @@ function drawDayDial(context, state, cycleProgress, phaseProgress) {
   void phaseProgress;
 }
 
+/** The run's goal, stated on screen the way the island states it: keep a light lit. */
+function drawObjective(context) {
+  const cx = VIEW.width / 2;
+  const w = 356;
+  const y = 72;
+  context.fillStyle = 'rgba(10, 14, 24, 0.55)';
+  roundRect(context, cx - w / 2, y, w, 25, 7);
+  context.fill();
+  text(context, 'SURVIVE THE HOLLOW  ·  KEEP THE LIGHT LIT', cx, y + 17, 13, '#ffd76a', 'center', '700');
+}
+
 function drawWeather(context, state) {
   const label = state.rain.active ? '☂ RAIN' : state.tide > 0.55 ? '≈ HIGH TIDE' : '☀ CLEAR';
   const color = state.rain.active ? '#9ecfff' : PALETTE.text;
@@ -298,6 +309,7 @@ export function drawHud(context, state, screen, hint, cycle, phase) {
   drawBar(context, 24, 42, 250, 16, 'HEALTH', state.player.health, 100, healthColor);
   drawBar(context, 24, 88, 250, 16, 'HUNGER', state.player.hunger, 100, PALETTE.hunger);
   drawDayDial(context, state, cycle, phase);
+  if (screen === 'play') drawObjective(context);
   drawWeather(context, state);
   drawHotbar(context, state);
   drawHint(context, hint);

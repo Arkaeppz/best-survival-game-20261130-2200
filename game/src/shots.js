@@ -68,12 +68,13 @@ export function stageShot(name, state) {
   state.bestDays = 3;
 
   if (name === 'night') {
-    setClock(state, 'night', 30, 2);
+    setClock(state, 'night', 30, 3);
     state.time = 210;
+    state.stats.kills = 2;
     player.x = 1100;
     player.y = 800;
-    player.health = 88;
-    player.hunger = 55;
+    player.health = 76;
+    player.hunger = 48;
     player.hasAxe = true;
     player.lamp = true;
     player.lampOn = true;
@@ -82,12 +83,13 @@ export function stageShot(name, state) {
     give(state.inventory, 'berry', 2);
     const fire = placeNear(state, 'campfire', 1000, 860);
     if (fire) fire.fuel = 60;
-    // Two Hollow waiting at the firelight's edge, eyes on the keeper.
+    // Three Hollow waiting at the firelight's edge, eyes on the keeper.
     state.creatures.push(
-      { x: 1248, y: 872, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 1.2, shriekCooldown: 6 },
-      { x: 768, y: 1012, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 3.9, shriekCooldown: 9 },
+      { x: 1230, y: 865, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 1.2, shriekCooldown: 6 },
+      { x: 820, y: 960, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 3.9, shriekCooldown: 9 },
+      { x: 915, y: 1035, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 5.6, shriekCooldown: 4 },
     );
-    setCamera(state, 1, player.x, player.y);
+    setCamera(state, 1.3, player.x, player.y);
     return { screen: 'play' };
   }
 
@@ -113,19 +115,20 @@ export function stageShot(name, state) {
       placeGhost(state);
     }
     state.craftOpen = true;
-    setCamera(state, 1, player.x, player.y);
+    setCamera(state, 1.25, player.x, player.y);
     return { screen: 'play' };
   }
 
   if (name === 'storm') {
-    setClock(state, 'dusk', 14, 2);
+    setClock(state, 'dusk', 14, 3);
     state.time = 320;
+    state.stats.kills = 3;
     state.rain = { active: true, intensity: 1, t: 25, next: 80 };
     state.tide = 0.8;
     player.x = 1100;
     player.y = 1150;
-    player.health = 32;
-    player.hunger = 40;
+    player.health = 28;
+    player.hunger = 34;
     player.hasAxe = true;
     player.lamp = true;
     player.lampOn = true;
@@ -135,15 +138,15 @@ export function stageShot(name, state) {
     give(state.inventory, 'stone', 2);
     give(state.inventory, 'berry', 1);
     // Three Hollow closing in; one is mid-hit, flashing with its damage number.
-    const wounded = { x: 1010, y: 1085, hp: 25, maxHp: 50, attackCooldown: 0, flash: 0.25, wobble: 0.4, shriekCooldown: 5 };
+    const wounded = { x: 1025, y: 1095, hp: 25, maxHp: 50, attackCooldown: 0, flash: 0.25, wobble: 0.4, shriekCooldown: 5 };
     state.creatures.push(
       wounded,
-      { x: 1230, y: 1105, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 2.1, shriekCooldown: 7 },
-      { x: 1140, y: 1290, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 5.2, shriekCooldown: 4 },
+      { x: 1215, y: 1115, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 2.1, shriekCooldown: 7 },
+      { x: 1125, y: 1255, hp: 50, maxHp: 50, attackCooldown: 0, flash: 0, wobble: 5.2, shriekCooldown: 4 },
     );
     state.slashes.push({ x: player.x, y: player.y, angle: -0.5, t: 0, life: 0.22 });
     addFloater(state, wounded.x, wounded.y - 40, '-50', '#ffd76a');
-    setCamera(state, 0.85, player.x, player.y);
+    setCamera(state, 1.15, player.x, player.y);
     return { screen: 'play' };
   }
 
@@ -166,8 +169,9 @@ export function stageShot(name, state) {
     player.y = palm.y + 18;
     player.facing = Math.atan2(palm.y - player.y, palm.x - player.x);
     player.swing = 0.22;
-    placeNear(state, 'campfire', palm.x - 300, palm.y + 140);
-    placeNear(state, 'shelter', palm.x + 320, palm.y + 160);
+    placeNear(state, 'campfire', palm.x - 235, palm.y + 125);
+    placeNear(state, 'shelter', palm.x + 255, palm.y + 140);
+    placeNear(state, 'fence', palm.x + 130, palm.y + 245);
     // A drop mid-flight and its floating word: the gather, caught in the act.
     state.pickups.push({ kind: 'wood', amount: 1, x: palm.x, y: palm.y - 20, t: 0.2, duration: 0.45 });
     addFloater(state, palm.x, palm.y - 46, '+1 WOOD', '#ffd76a');
@@ -177,10 +181,10 @@ export function stageShot(name, state) {
     placeNear(state, 'campfire', 1010, 900);
     placeNear(state, 'shelter', 1330, 920);
   }
-  state.camera.zoom = 0.66;
-  // Far enough right that the lighthouse stands clear of the day dial, low enough
-  // that the berry shore shows at the frame's foot.
-  state.camera.x = 461;
-  state.camera.y = 200;
+  state.camera.zoom = 0.8;
+  // Framed tighter than v1 so the keeper, the fire and the shelter read large; the
+  // lighthouse stands left of the day dial and the shore sand shows at the foot.
+  state.camera.x = 600;
+  state.camera.y = 225;
   return { screen: 'play' };
 }

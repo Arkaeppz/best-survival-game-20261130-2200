@@ -42,10 +42,10 @@ export function createGame(random, seed) {
     { x: WORLD.width / 2, y: WORLD.height / 2 + 60, r: 130 },
   ];
   const nodes = [];
-  for (const { x, y } of scatter(random, 14, 170, keepOut)) {
+  for (const { x, y } of scatter(random, 19, 170, keepOut)) {
     nodes.push({ kind: 'palm', x, y, hp: NODE.palm.hits, maxHp: NODE.palm.hits, sway: random() * Math.PI * 2 });
   }
-  for (const { x, y } of scatter(random, 10, 170, keepOut)) {
+  for (const { x, y } of scatter(random, 13, 170, keepOut)) {
     nodes.push({ kind: 'rock', x, y, hp: NODE.rock.hits, maxHp: NODE.rock.hits, size: 20 + random() * 14 });
   }
   // Berry bushes grow on the low south shore, where the tide can cut them off.
@@ -59,7 +59,7 @@ export function createGame(random, seed) {
     nodes.push({ kind: 'bush', x, y, hp: NODE.bush.hits, maxHp: NODE.bush.hits, regrow: 0 });
     placed += 1;
   }
-  for (const { x, y } of scatter(random, 7, 150, keepOut)) {
+  for (const { x, y } of scatter(random, 9, 150, keepOut)) {
     nodes.push({ kind: 'drift', x, y, hp: NODE.drift.hits, maxHp: NODE.drift.hits, angle: random() * Math.PI });
   }
   // Tide pools sit on the wet sand at the island's edge.

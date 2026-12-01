@@ -103,16 +103,68 @@ export function createRenderer(canvas, seed) {
     ellipsePath(1200, 750, 940, 540, islandEdge);
     context.fillStyle = PALETTE.grass;
     context.fill();
-    // Grass tufts.
-    context.fillStyle = PALETTE.grassDark;
-    for (let i = 0; i < 90; i += 1) {
-      const a = (i * 137.5 * Math.PI) / 180;
-      const r = 0.2 + ((i * 0.37) % 0.75);
-      const x = 1200 + Math.cos(a) * 940 * r;
-      const y = 750 + Math.sin(a) * 540 * r;
+    // Soft darker patches, so the field has shade and depth instead of one flat green.
+    context.fillStyle = 'rgba(70, 110, 52, 0.20)';
+    for (let i = 0; i < 14; i += 1) {
+      const a = (i * 97.3 * Math.PI) / 180;
+      const r = 0.25 + ((i * 0.53) % 0.7);
+      const x = 1200 + Math.cos(a) * 900 * r;
+      const y = 750 + Math.sin(a) * 500 * r;
       context.beginPath();
-      context.arc(x, y, 5, 0, Math.PI * 2);
+      context.ellipse(x, y, 90 + (i % 4) * 35, 46 + (i % 3) * 18, a, 0, Math.PI * 2);
       context.fill();
+    }
+    context.fillStyle = 'rgba(146, 184, 102, 0.18)';
+    for (let i = 0; i < 10; i += 1) {
+      const a = (i * 151.7 * Math.PI) / 180;
+      const r = 0.3 + ((i * 0.41) % 0.6);
+      const x = 1200 + Math.cos(a) * 880 * r;
+      const y = 750 + Math.sin(a) * 490 * r;
+      context.beginPath();
+      context.ellipse(x, y, 60 + (i % 3) * 26, 32 + (i % 4) * 10, a * 1.3, 0, Math.PI * 2);
+      context.fill();
+    }
+    // Grass tufts: three short blades each, thick enough to read as ground cover.
+    context.strokeStyle = PALETTE.grassDark;
+    context.lineWidth = 2.4;
+    for (let i = 0; i < 340; i += 1) {
+      const a = (i * 137.5 * Math.PI) / 180;
+      const r = 0.12 + ((i * 0.37) % 0.85);
+      const x = 1200 + Math.cos(a) * 930 * r;
+      const y = 750 + Math.sin(a) * 530 * r;
+      const lean = ((i * 29) % 7) - 3;
+      context.beginPath();
+      context.moveTo(x - 5, y);
+      context.lineTo(x - 6 + lean, y - 11);
+      context.moveTo(x, y);
+      context.lineTo(x + lean, y - 14);
+      context.moveTo(x + 5, y);
+      context.lineTo(x + 6 + lean, y - 10);
+      context.stroke();
+    }
+    // Fallen leaves, pebbles and tiny shore flowers, scattered for texture.
+    for (let i = 0; i < 130; i += 1) {
+      const a = (i * 197.9 * Math.PI) / 180;
+      const r = 0.15 + ((i * 0.61) % 0.8);
+      const x = 1200 + Math.cos(a) * 920 * r;
+      const y = 750 + Math.sin(a) * 520 * r;
+      if (i % 5 === 0) {
+        context.fillStyle = '#e8e4f5';
+        context.beginPath();
+        context.arc(x, y, 2.6, 0, Math.PI * 2);
+        context.arc(x + 5, y + 2, 2.2, 0, Math.PI * 2);
+        context.fill();
+      } else if (i % 3 === 0) {
+        context.fillStyle = 'rgba(109, 138, 68, 0.8)';
+        context.beginPath();
+        context.ellipse(x, y, 6, 3, a, 0, Math.PI * 2);
+        context.fill();
+      } else {
+        context.fillStyle = 'rgba(141, 141, 148, 0.55)';
+        context.beginPath();
+        context.arc(x, y, 3, 0, Math.PI * 2);
+        context.fill();
+      }
     }
     // The wet shore band, darker where the tide has been.
     context.save();
@@ -150,22 +202,46 @@ export function createRenderer(canvas, seed) {
       context.moveTo(x, y);
       context.quadraticCurveTo(x + 6, y - 34, x + 14, y - 62);
       context.stroke();
+      // Ring bands up the trunk.
+      context.strokeStyle = 'rgba(90, 55, 25, 0.5)';
+      context.lineWidth = 2;
+      for (const t of [0.25, 0.5, 0.75]) {
+        const bx = x + 11 * t;
+        const by = y - 56 * t;
+        context.beginPath();
+        context.moveTo(bx - 4, by);
+        context.lineTo(bx + 4, by - 3);
+        context.stroke();
+      }
       const topX = x + 14;
       const topY = y - 62;
-      context.fillStyle = PALETTE.palmLeaf;
-      for (let i = 0; i < 6; i += 1) {
-        const a = -Math.PI / 2 + (i - 2.5) * 0.5 + sway;
+      // Nuts tucked under the crown, drawn before the fronds so the leaves overlap them.
+      context.fillStyle = '#6e4a26';
+      context.beginPath();
+      context.arc(topX + 5, topY + 7, 4, 0, Math.PI * 2);
+      context.arc(topX - 5, topY + 8, 4, 0, Math.PI * 2);
+      context.fill();
+      // Fronds: thin tapered slivers that arc out and droop — a dark under-layer, then the lit one.
+      const frond = (a, len, color) => {
+        context.fillStyle = color;
         context.beginPath();
         context.moveTo(topX, topY);
-        context.quadraticCurveTo(topX + Math.cos(a) * 34, topY + Math.sin(a) * 34 - 8, topX + Math.cos(a) * 52, topY + Math.sin(a) * 52 + 14);
-        context.quadraticCurveTo(topX + Math.cos(a) * 26, topY + Math.sin(a) * 26 + 6, topX, topY);
+        context.quadraticCurveTo(
+          topX + Math.cos(a) * len * 0.62, topY + Math.sin(a) * len * 0.62 - 7,
+          topX + Math.cos(a) * len, topY + Math.sin(a) * len + 22,
+        );
+        context.quadraticCurveTo(
+          topX + Math.cos(a) * len * 0.45, topY + Math.sin(a) * len * 0.45 + 3,
+          topX, topY,
+        );
         context.fill();
+      };
+      for (let i = 0; i < 7; i += 1) {
+        frond(-Math.PI / 2 + (i - 3) * 0.52 + sway + 0.1, 44 + ((i * 5) % 3) * 4, PALETTE.palmLeafDark);
       }
-      context.fillStyle = '#8a5a33';
-      context.beginPath();
-      context.arc(topX + 6, topY + 4, 5, 0, Math.PI * 2);
-      context.arc(topX - 6, topY + 6, 5, 0, Math.PI * 2);
-      context.fill();
+      for (let i = 0; i < 7; i += 1) {
+        frond(-Math.PI / 2 + (i - 3) * 0.52 + sway, 42 + ((i * 3) % 3) * 4, PALETTE.palmLeaf);
+      }
       if (node.hp < node.maxHp) drawNodeHealth(node, x, y - 84);
     } else if (node.kind === 'rock') {
       context.fillStyle = PALETTE.rockDark;
@@ -361,30 +437,43 @@ export function createRenderer(canvas, seed) {
   }
 
   function drawHollow(state, c) {
-    const wobble = Math.sin(c.wobble) * 3;
+    const wobble = Math.sin(c.wobble) * 4;
+    // A cold halo of mist around the body, so the silhouette reads even in the dark.
+    const halo = context.createRadialGradient(c.x, c.y, 6, c.x, c.y, 58);
+    halo.addColorStop(0, 'rgba(191, 233, 255, 0.20)');
+    halo.addColorStop(1, 'rgba(191, 233, 255, 0)');
+    context.fillStyle = halo;
+    context.beginPath();
+    context.arc(c.x, c.y, 58, 0, Math.PI * 2);
+    context.fill();
     context.fillStyle = c.flash > 0 ? '#e8e4f5' : PALETTE.hollow;
     context.beginPath();
-    context.ellipse(c.x, c.y + wobble * 0.4, 20 + wobble, 26 - wobble * 0.5, 0, 0, Math.PI * 2);
+    context.ellipse(c.x, c.y + wobble * 0.4, 30 + wobble, 40 - wobble * 0.5, 0, 0, Math.PI * 2);
     context.fill();
     // Mist trailing off the body.
     context.fillStyle = 'rgba(36, 29, 51, 0.55)';
     context.beginPath();
-    context.ellipse(c.x - 8, c.y + 20, 14, 8, 0, 0, Math.PI * 2);
-    context.ellipse(c.x + 10, c.y + 22, 12, 7, 0, 0, Math.PI * 2);
+    context.ellipse(c.x - 12, c.y + 30, 20, 11, 0, 0, Math.PI * 2);
+    context.ellipse(c.x + 14, c.y + 33, 17, 10, 0, 0, Math.PI * 2);
     context.fill();
-    // Two glowing eyes, fixed on the keeper.
+    // Two glowing eyes, fixed on the keeper, with a pale glare around each.
     const eyeDx = (state.player.x - c.x) / (Math.hypot(state.player.x - c.x, state.player.y - c.y) || 1);
     const eyeDy = (state.player.y - c.y) / (Math.hypot(state.player.x - c.x, state.player.y - c.y) || 1);
+    context.fillStyle = 'rgba(191, 233, 255, 0.35)';
+    context.beginPath();
+    context.arc(c.x - 10 + eyeDx * 4, c.y - 9 + eyeDy * 4, 9, 0, Math.PI * 2);
+    context.arc(c.x + 10 + eyeDx * 4, c.y - 9 + eyeDy * 4, 9, 0, Math.PI * 2);
+    context.fill();
     context.fillStyle = PALETTE.hollowEye;
     context.beginPath();
-    context.arc(c.x - 7 + eyeDx * 3, c.y - 6 + eyeDy * 3, 3.4, 0, Math.PI * 2);
-    context.arc(c.x + 7 + eyeDx * 3, c.y - 6 + eyeDy * 3, 3.4, 0, Math.PI * 2);
+    context.arc(c.x - 10 + eyeDx * 4, c.y - 9 + eyeDy * 4, 5.2, 0, Math.PI * 2);
+    context.arc(c.x + 10 + eyeDx * 4, c.y - 9 + eyeDy * 4, 5.2, 0, Math.PI * 2);
     context.fill();
     if (c.hp < c.maxHp) {
       context.fillStyle = 'rgba(0,0,0,0.5)';
-      context.fillRect(c.x - 18, c.y - 38, 36, 5);
+      context.fillRect(c.x - 26, c.y - 56, 52, 6);
       context.fillStyle = PALETTE.hollowEye;
-      context.fillRect(c.x - 18, c.y - 38, 36 * (c.hp / c.maxHp), 5);
+      context.fillRect(c.x - 26, c.y - 56, 52 * (c.hp / c.maxHp), 6);
     }
   }
 
@@ -392,6 +481,11 @@ export function createRenderer(canvas, seed) {
     const p = state.player;
     if (p.invulnerable > 0 && Math.floor(p.invulnerable * 10) % 2 === 0) return;
     const { x, y } = p;
+    // Drawn larger than the collision radius so the keeper reads at a glance.
+    context.save();
+    context.translate(x, y);
+    context.scale(1.45, 1.45);
+    context.translate(-x, -y);
     const moving = p.moving;
     const step = moving ? Math.sin(state.time * 12) * 5 : 0;
     // Legs.
@@ -436,11 +530,20 @@ export function createRenderer(canvas, seed) {
     context.lineTo(handX + Math.cos(axeAngle) * 26, handY + Math.sin(axeAngle) * 26);
     context.stroke();
     context.fillStyle = '#c9ced6';
-    context.beginPath();
     const hx = handX + Math.cos(axeAngle) * 26;
     const hy = handY + Math.sin(axeAngle) * 26;
-    context.arc(hx, hy, 7, 0, Math.PI * 2);
+    context.save();
+    context.translate(hx, hy);
+    context.rotate(axeAngle);
+    context.beginPath();
+    context.moveTo(-4, -3);
+    context.lineTo(3, -10);
+    context.quadraticCurveTo(12, -6, 12, 0);
+    context.quadraticCurveTo(12, 6, 3, 10);
+    context.lineTo(-4, 3);
+    context.closePath();
     context.fill();
+    context.restore();
     // The ember lamp, when it is lit and carried.
     if (p.lampOn) {
       context.fillStyle = '#ffd76a';
@@ -459,6 +562,7 @@ export function createRenderer(canvas, seed) {
       context.arc(x, y - 8, 24, 0, Math.PI * 2);
       context.fill();
     }
+    context.restore();
   }
 
   function drawPickups(state) {
@@ -474,7 +578,7 @@ export function createRenderer(canvas, seed) {
     for (const f of state.floaters) {
       const t = f.t / f.life;
       context.globalAlpha = 1 - t;
-      text(` ${f.text} `, f.x, f.y - t * 36, 17, f.color);
+      text(` ${f.text} `, f.x, f.y - t * 36, 21, f.color);
       context.globalAlpha = 1;
     }
   }
@@ -485,9 +589,9 @@ export function createRenderer(canvas, seed) {
       context.save();
       context.globalAlpha = 1 - t;
       context.strokeStyle = '#fff7d6';
-      context.lineWidth = 5 - t * 3;
+      context.lineWidth = 7 - t * 4;
       context.beginPath();
-      context.arc(s.x, s.y, 56 + t * 26, s.angle - 0.9, s.angle + 0.9);
+      context.arc(s.x, s.y, 72 + t * 30, s.angle - 0.9, s.angle + 0.9);
       context.stroke();
       context.restore();
     }
@@ -521,19 +625,19 @@ export function createRenderer(canvas, seed) {
     lc.globalCompositeOperation = 'source-over';
     lc.clearRect(0, 0, VIEW.width, VIEW.height);
     // The night itself.
-    lc.fillStyle = `rgba(8, 12, 30, ${dark * 0.93})`;
+    lc.fillStyle = `rgba(8, 12, 30, ${dark * 0.87})`;
     lc.fillRect(0, 0, VIEW.width, VIEW.height);
     lc.globalCompositeOperation = 'destination-out';
     // The keeper can always see a little way around their feet.
     const zoom = state.camera.zoom ?? 1;
     const px = (state.player.x - state.camera.x) * zoom;
     const py = (state.player.y - state.camera.y) * zoom;
-    let gradient = lc.createRadialGradient(px, py, 10, px, py, 110 * zoom);
+    let gradient = lc.createRadialGradient(px, py, 10, px, py, 140 * zoom);
     gradient.addColorStop(0, 'rgba(0,0,0,0.9)');
     gradient.addColorStop(1, 'rgba(0,0,0,0)');
     lc.fillStyle = gradient;
     lc.beginPath();
-    lc.arc(px, py, 110 * zoom, 0, Math.PI * 2);
+    lc.arc(px, py, 140 * zoom, 0, Math.PI * 2);
     lc.fill();
     for (const light of lightCircles(state)) {
       const lx = (light.x - state.camera.x) * zoom;
