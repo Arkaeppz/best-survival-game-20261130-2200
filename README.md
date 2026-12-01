@@ -56,3 +56,28 @@ synthesized with WebAudio.
 - `game/src/audio.js` — synthesized sound effects and ambient music
 - `game/src/render.js` — drawing the island, the dark and the weather
 - `game/src/shots.js` — the four staged screenshot scenes
+
+## Build notes — v2 (2026-12-01)
+
+Round 1 graded Tidekeeper #673 of 5,597 at a 62.87% judge win rate: the game read complete
+but small and empty at contact-sheet size. V2 answers that grade directly — the keeper and
+the Hollow are drawn larger with glowing, haloed eyes, the island ground gained shade
+patches, grass cover and scattered detail so no frame is bare, the night is a shade lighter
+with a wider firelight, and every screenshot scene is framed tighter (the cover now also
+shows a raised fence). Same systems, same seed — only the read changed.
+
+## Build notes — v2.1 (2026-12-01)
+
+Field check before the round-3 cutoff: the strongest visible rivals state their goal on
+screen and stage later-night stakes. V2.1 answers: the HUD now carries the run's objective
+("Survive the Hollow · Keep the Light Lit") under the day dial, the night and storm scenes
+are staged on Day 3 with Hollow already slain on the counter and a third Hollow at the
+firelight's edge, the storm keeper is hurt enough to pulse the screen edges, and the island
+grows denser (19 palms, 13 rocks, 9 driftwood) so no frame is bare.
+
+## Build notes — v2.2 (2026-12-01)
+
+Per-element crop-check (pre-flight): the palm crowns read as stiff stars — the fronds were
+wide flat blades in one green. Rebuilt: thin tapered fronds that arc and droop, a dark
+under-layer under the lit one, ring bands on the trunk, nuts tucked under the crown.
+Shot determinism re-verified (two captures byte-identical).
